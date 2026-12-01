@@ -38,6 +38,7 @@
       .status { min-height: 1.5em; color: #52617a; }
       .status[data-state="error"] { color: #b42318; }
       esp-web-install-button { display: block; margin-top: 14px; }
+      [hidden] { display: none !important; }
       footer { margin-top: 28px; font-size: .9rem; color: #647089; }
       @media (prefers-color-scheme: dark) {
         :root { color: #eef3fb; background: #101521; }
@@ -58,6 +59,9 @@
       <p class="support">One universal firmware for Security+ 2.0, Security+ 1.0, and Dry Contact garage door openers.</p>
       <p class="migration">Migrating from generic HomeKit-ratgdo32 firmware requires a new installation with <strong>Erase device</strong> selected.</p>
       <p class="version">Version: <span id="firmware-version">Loading…</span></p>
+      <label id="prerelease-option" hidden>
+        <input id="include-prerelease" type="checkbox"> Include pre-release
+      </label>
       <p id="installer-status" class="status" role="status">Loading release information…</p>
       <esp-web-install-button id="install-button" hidden></esp-web-install-button>
       <footer>Requires Chrome or Edge on a desktop computer with a USB connection to the HTGDO-v2 board.</footer>
@@ -69,6 +73,8 @@
           button: document.getElementById("install-button"),
           statusElement: document.getElementById("installer-status"),
           versionElement: document.getElementById("firmware-version"),
+          channelOption: document.getElementById("prerelease-option"),
+          channelCheckbox: document.getElementById("include-prerelease"),
         }).catch(() => {});
       });
     </script>
