@@ -30,8 +30,8 @@ class ProductContractTests(unittest.TestCase):
         self.assertIn('FIRMWARE_IDENTITY "htgdo.homekit.v2.esp32"', ratgdo)
         self.assertIn('HARDWARE_TARGET "htgdo.v2.esp32"', ratgdo)
         self.assertIn('MANUF_NAME "HTGDO"', ratgdo)
-        self.assertIn('MODEL_NAME "HTGDO-v2.2"', ratgdo)
-        self.assertIn('HARDWARE_REVISION "2.2"', ratgdo)
+        self.assertIn('MODEL_NAME "HTGDO-v2"', ratgdo)
+        self.assertIn('HARDWARE_REVISION "2"', ratgdo)
         self.assertIn("Characteristic::Manufacturer(MANUF_NAME)", homekit)
         self.assertIn("Characteristic::Model(MODEL_NAME)", homekit)
         self.assertIn(

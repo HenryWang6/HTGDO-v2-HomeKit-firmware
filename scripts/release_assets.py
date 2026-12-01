@@ -19,7 +19,7 @@ from scripts.release_version import resolve_versions
 MANIFEST_NAME = "HTGDO-v2 HomeKit"
 FIRMWARE_IDENTITY = "htgdo.homekit.v2.esp32"
 HARDWARE_TARGET = "htgdo.v2.esp32"
-MODEL_NAME = "HTGDO-v2.2"
+MODEL_NAME = "HTGDO-v2"
 CHIP_FAMILY = "ESP32"
 
 
@@ -83,11 +83,14 @@ def verify_build(
     required = (
         FIRMWARE_IDENTITY,
         HARDWARE_TARGET,
-        MODEL_NAME,
         versions.release,
         versions.hap,
     )
     missing = [value for value in required if value.encode() not in elf]
+    # Match the C string terminator so the old board-specific model cannot
+    # satisfy the new model check as a prefix.
+    if MODEL_NAME.encode() + b"\0" not in elf:
+        missing.append(MODEL_NAME)
     if missing:
         raise ValueError(f"release ELF is missing metadata: {', '.join(missing)}")
 

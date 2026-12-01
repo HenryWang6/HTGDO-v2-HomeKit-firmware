@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> Public HTGDO releases from this repository target the HTGDO-v2.x 30-pin ESP32 board. Do not flash them to ESP8266, ESP32-C6, ratgdo32-disco, or other boards.
+> Public HTGDO releases from this repository target HTGDO-v2 ESP32 boards (v2.2 and v2.5). Do not flash them to ESP8266, ESP32-C6, ratgdo32-disco, or other boards.
 
 # HTGDO-v2 HomeKit firmware
 
@@ -104,7 +104,7 @@ Status of the garage door along with action buttons are shown in this section. T
 
 If you have a Security+ 1.0 door then you may see the word _(emulation)_ next to the door protocol. This indicates that you do not have a digital wall panel and the ratgdo is emulating this.
 
-Next to the obstruction status you will see _(Pin-based)_ or _(Message)_, indicating the active source. On HTGDO Security+ devices, an optional GPIO4 sensor connection is detected automatically. Until valid sensor pulses are seen after startup, the firmware uses opener messages. Once pulses are detected, the original pin-based sensing path takes priority until restart. The firmware is intended to support a disconnected GPIO4 line; that case still requires hardware validation.
+Next to the obstruction status you will see _(Pin-based)_ or _(Message)_, indicating the active source. On HTGDO Security+ devices, an optional GPIO4 sensor connection is detected automatically. Until valid sensor pulses are seen after startup, the firmware uses opener messages. Once pulses are detected, the original pin-based sensing path takes priority until restart. Security+ 2.0 hardware testing confirmed message fallback on v2.2 with GPIO4 disconnected. Security+ 1.0 hardware testing remains on the pre-release checklist.
 
 For Security+ 2.0 doors, the number of times the door has been opened and closed is shown as _Cycle Count_ and, if equipped, the status of the emergency backup battery.
 

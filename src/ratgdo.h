@@ -45,8 +45,8 @@
 #ifdef HTGDO_V2
 #define DEVICE_NAME "htgdo-homekit"
 #define MANUF_NAME "HTGDO"
-#define MODEL_NAME "HTGDO-v2.2"
-#define HARDWARE_REVISION "2.2"
+#define MODEL_NAME "HTGDO-v2"
+#define HARDWARE_REVISION "2"
 #define FIRMWARE_FAMILY "htgdo.homekit"
 #define HARDWARE_TARGET "htgdo.v2.esp32"
 #define FIRMWARE_IDENTITY "htgdo.homekit.v2.esp32"
