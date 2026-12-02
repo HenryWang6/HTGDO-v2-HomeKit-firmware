@@ -68,7 +68,7 @@
         const officialRequest = fetchManifest(fetchImpl, officialPath);
         const prereleaseRequest = fetchManifest(fetchImpl, prereleasePath).catch(() => null);
         try {
-            const official = await officialRequest;
+            const [official, prerelease] = await Promise.all([officialRequest, prereleaseRequest]);
             const render = (manifest, isPrerelease) => {
                 button.setAttribute("manifest", isPrerelease ? prereleasePath : officialPath);
                 versionElement.textContent = isPrerelease
@@ -79,12 +79,6 @@
                     : "Connect the board by USB to install or update.";
             };
 
-            button.overrides = { checkSameFirmware };
-            render(official, false);
-            button.hidden = false;
-            statusElement.dataset.state = "ready";
-
-            const prerelease = await prereleaseRequest;
             if (prerelease && releaseNumber(prerelease.version) > releaseNumber(official.version)) {
                 channelCheckbox.addEventListener("change", () => {
                     const isPrerelease = channelCheckbox.checked;
@@ -92,10 +86,15 @@
                 });
                 channelOption.hidden = false;
             }
+            button.overrides = { checkSameFirmware };
+            render(official, false);
+            button.hidden = false;
+            statusElement.dataset.state = "ready";
             return official;
         } catch (error) {
             button.hidden = true;
             button.removeAttribute("manifest");
+            channelOption.hidden = true;
             versionElement.textContent = "Unavailable";
             statusElement.dataset.state = "error";
             statusElement.textContent = "Installer is unavailable. Please try again later.";

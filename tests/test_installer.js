@@ -112,7 +112,7 @@ function setupChannels(official, prerelease) {
     const fetchImpl = async (path, options) => {
         assert.deepEqual(options, { cache: "no-store" });
         assert.ok(["manifest.json", "prerelease-manifest.json"].includes(path));
-        const data = path === "manifest.json" ? official : prerelease;
+        const data = await (path === "manifest.json" ? official : prerelease);
         return data ? { ok: true, json: async () => data } : { ok: false, status: 404 };
     };
     const state = { fetchImpl, button, statusElement, versionElement, channelOption, channelCheckbox };
@@ -168,4 +168,28 @@ test("a valid prerelease cannot replace a missing official manifest", async () =
     await assert.rejects(ready);
     assert.equal(button.hidden, true);
     assert.equal(channelOption.hidden, true);
+});
+
+test("the installer waits for a slow prerelease before showing the controls", async () => {
+    let resolvePrerelease;
+    const pendingPrerelease = new Promise((resolve) => { resolvePrerelease = resolve; });
+    const official = manifest("htgdo-v2-homekit-5");
+    const { ready, button, channelOption, channelCheckbox, versionElement, statusElement } =
+        setupChannels(official, pendingPrerelease);
+
+    await new Promise(setImmediate);
+    assert.equal(button.hidden, true);
+    assert.equal(button.attributes.has("manifest"), false);
+    assert.equal(channelOption.hidden, true);
+    assert.equal(versionElement.textContent, "Loading…");
+    assert.equal(statusElement.dataset.state, "loading");
+
+    resolvePrerelease(manifest("htgdo-v2-homekit-6"));
+    await ready;
+    assert.equal(channelOption.hidden, false);
+    assert.equal(channelCheckbox.checked, false);
+    assert.equal(button.hidden, false);
+    assert.equal(button.attributes.get("manifest"), "manifest.json");
+    assert.equal(versionElement.textContent, official.version);
+    assert.equal(statusElement.dataset.state, "ready");
 });
