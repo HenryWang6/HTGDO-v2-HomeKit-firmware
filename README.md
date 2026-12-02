@@ -5,7 +5,7 @@
 
 HTGDO ships one universal HomeKit binary for Security+ 2.0, Security+ 1.0, and Dry Contact configurations. Public versions use tags such as `htgdo-v2-homekit-1`; the stable device identity is `htgdo.homekit.v2.esp32`.
 
-Install from the [HTGDO-v2 HomeKit Web Installer](https://henrywang6.github.io/HTGDO-v2-HomeKit-firmware/). New releases are first published as prereleases for USB, Wi-Fi, HomeKit, and OTA validation, then promoted without rebuilding or replacing their assets.
+Install from the [HTGDO-v2 HomeKit Web Installer](https://henrywang6.github.io/HTGDO-v2-HomeKit-firmware/). The installer defaults to the latest official release and offers **Include pre-release** when a newer prerelease is available. The [release workflow](docs/releasing.md) publishes prereleases for USB, Wi-Fi, HomeKit, and OTA validation. Promotion refreshes Pages from the existing Release assets so the latest promoted version is the default. Use `sync_pages` to refresh the installer independently.
 
 # What is HomeKit-RATGDO?
 

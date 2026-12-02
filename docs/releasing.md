@@ -1,6 +1,6 @@
 # HomeKit release process
 
-HTGDO-v2 HomeKit releases use the manual **Release HomeKit Firmware** workflow. The workflow has two operations and must be run from `main`.
+HTGDO-v2 HomeKit releases use the manual **Release HomeKit Firmware** workflow. Run the workflow from `main`. The operations are `publish_prerelease`, `promote`, and `sync_pages`.
 
 ## Version contract
 
@@ -23,7 +23,7 @@ release_tag: htgdo-v2-homekit-1
 
 The workflow rejects non-main refs, malformed tags, and existing tags or releases. It builds `htgdo_v2_esp32` once, validates embedded identity and version metadata, checks the OTA image against the app partition, and reconstructs the complete factory image with esptool to verify the offset-zero binary.
 
-It then creates a GitHub prerelease before deploying the matching GitHub Pages installer. Generated artifacts are never committed to `docs/firmware/`.
+It then creates a GitHub prerelease and refreshes the GitHub Pages installer from the published Release assets. The installer defaults to the latest official release. A strictly newer prerelease is available through the **Include pre-release** checkbox, which starts unchecked. Generated artifacts are never committed to `docs/firmware/`.
 
 Assets are fixed to:
 
@@ -45,7 +45,7 @@ the required CORS header without adding a third-party proxy.
 
 ## Validate
 
-Before promotion, verify USB installation, Improv provisioning, Apple Home pairing, device metadata, and OTA from a development build. Compare every GitHub Release and Pages asset, including SHA-256 and OTA MD5 values.
+Before promotion, verify USB installation, Improv provisioning, Apple Home pairing, device metadata, and OTA from a development build. Compare the factory image, OTA image, and OTA MD5 sidecar on Pages with the verified GitHub Release assets. All three use tag-specific filenames at the Pages root so previously shipped devices can download the OTA image and MD5.
 
 The generic legacy identity `HomeKit-ratgdo32` is intentionally not considered the same HTGDO-v2 firmware. Its first migration requires an explicit erase.
 
@@ -58,6 +58,10 @@ operation: promote
 release_tag: htgdo-v2-homekit-1
 ```
 
-Promotion downloads and verifies the existing prerelease, checks that its tag and target source commit match, and changes only the prerelease flag. It does not rebuild, retag, redeploy Pages, or replace assets.
+Promotion downloads and verifies the existing prerelease, checks that its tag and target source commit match, and clears the release’s prerelease flag. Pages is refreshed from the existing Release assets. The promoted version becomes the default when it has the highest official version number. The workflow builds firmware only during `publish_prerelease`.
+
+## Sync the Web Installer
+
+Run with `operation: sync_pages` and leave `release_tag` blank. This rebuilds the Pages site from verified GitHub Release assets, including the current installer interface. It leaves GitHub Releases untouched.
 
 Promotion confirms that the public workflow passed. The release remains unsuitable for shipping or pre-flashing until the real-opener gate is recorded separately.

@@ -96,7 +96,7 @@ class ProductContractTests(unittest.TestCase):
         self.assertNotIn("pio run -e ratgdo_esp32dev", workflow)
         self.assertNotIn("upload-artifact", workflow)
 
-    def test_release_workflow_separates_publish_and_promote(self):
+    def test_release_workflow_shares_pages_across_all_operations(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
 
         self.assertIn("publish_prerelease", workflow)
@@ -106,7 +106,14 @@ class ProductContractTests(unittest.TestCase):
         self.assertIn("submodules: recursive", workflow)
         self.assertIn("--prerelease", workflow)
         self.assertIn("--prerelease=false", workflow)
-        self.assertIn("needs:\n      - build\n      - create_prerelease", workflow)
+        self.assertIn("sync_pages", workflow)
+        self.assertIn("needs: [preflight, create_prerelease, promote]", workflow)
+        self.assertIn("needs.create_prerelease.result == 'success'", workflow)
+        self.assertIn("needs.promote.result == 'success'", workflow)
+        self.assertIn("needs: pages", workflow)
+        self.assertIn("gh api --paginate --slurp", workflow)
+        self.assertIn("python3 -m scripts.pages_channels", workflow)
+        self.assertEqual(workflow.count("uses: actions/upload-pages-artifact@"), 1)
         self.assertNotIn("ratgdo_esp32dev", workflow)
         self.assertNotIn("htgdo-v2.2-homekit", workflow)
         self.assertNotIn("docs/manifest.json", workflow)
@@ -122,6 +129,7 @@ class ProductContractTests(unittest.TestCase):
         self.assertIn("Security+ 2.0", index)
         self.assertIn("Security+ 1.0", index)
         self.assertIn("Dry Contact", index)
+        self.assertIn("Include pre-release", index)
         self.assertEqual(index.count("<esp-web-install-button"), 1)
         self.assertIn('firmwareIdentity = "htgdo.homekit.v2.esp32"', installer)
         self.assertIn('content="0; url=./"', redirect)
