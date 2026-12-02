@@ -178,7 +178,7 @@ jobs:
             echo
             echo "- Source commit: ${GITHUB_SHA}"
             echo "- secplus submodule: ${secplus_sha}"
-            echo "- Hardware target: htgdo.v2.esp32 (30-pin ESP32)"
+            echo "- Hardware target: htgdo.v2.esp32 (HTGDO-v2 ESP32)"
             echo "- PlatformIO: ${PLATFORMIO_VERSION}"
             echo "- pioarduino platform: 55.03.38"
             echo "- HomeSpan: 2.1.8"

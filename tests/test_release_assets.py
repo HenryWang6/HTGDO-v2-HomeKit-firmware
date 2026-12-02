@@ -89,6 +89,12 @@ class ReleaseAssetTests(unittest.TestCase):
 
             self.assertEqual(verify_build(elf, ota, partitions, TAG)["ota_size"], 3)
 
+            released_elf = elf.read_bytes()
+            elf.write_bytes(released_elf.replace(b"HTGDO-v2\0", b"HTGDO-v2.2\0"))
+            with self.assertRaisesRegex(ValueError, "missing metadata: HTGDO-v2"):
+                verify_build(elf, ota, partitions, TAG)
+            elf.write_bytes(released_elf)
+
             ota.write_bytes(b"x" * 0x1001)
             with self.assertRaises(ValueError):
                 verify_build(elf, ota, partitions, TAG)
