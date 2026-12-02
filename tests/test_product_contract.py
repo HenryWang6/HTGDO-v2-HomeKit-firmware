@@ -111,6 +111,8 @@ class ProductContractTests(unittest.TestCase):
         self.assertIn("needs.create_prerelease.result == 'success'", workflow)
         self.assertIn("needs.promote.result == 'success'", workflow)
         self.assertIn("needs: pages", workflow)
+        deploy = workflow.split("\n  deploy:\n", 1)[1]
+        self.assertIn("!cancelled() && needs.pages.result == 'success'", deploy)
         self.assertIn("gh api --paginate --slurp", workflow)
         self.assertIn("python3 -m scripts.pages_channels", workflow)
         self.assertEqual(workflow.count("uses: actions/upload-pages-artifact@"), 1)
