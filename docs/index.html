@@ -9,10 +9,32 @@
     <script src="installer.js"></script>
     <style>
       :root {
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #172033;
-        background: #f4f7fb;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --surface: #f4f7f6;
+        --card: #ffffff;
+        --text: #162220;
+        --muted: #52625e;
+        --border: #d5dfdc;
+        --accent: #0f766e;
+        --accent-text: #ffffff;
+        --danger: #b42318;
+        --shadow: 0 18px 50px rgb(22 34 32 / 10%);
       }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #0f1615;
+          --card: #16201e;
+          --text: #edf7f5;
+          --muted: #a6b7b3;
+          --border: #2c3b38;
+          --accent: #5eead4;
+          --accent-text: #0f201c;
+          --danger: #fda29b;
+          --shadow: none;
+        }
+      }
+
       body {
         margin: 0;
         min-height: 100vh;
@@ -20,50 +42,134 @@
         place-items: center;
         padding: 24px;
         box-sizing: border-box;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.5;
       }
+
       main {
         width: min(100%, 560px);
         box-sizing: border-box;
-        padding: 36px;
-        border: 1px solid #d9e1ee;
-        border-radius: 20px;
-        background: #fff;
-        box-shadow: 0 18px 50px rgb(43 61 89 / 12%);
+        border-radius: 16px;
+        padding: 32px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--shadow);
       }
-      h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 6vw, 2.3rem); }
-      p { line-height: 1.6; }
-      .version { margin: 24px 0 16px; font-weight: 650; }
-      .support { color: #46536a; }
-      .migration { padding: 12px 14px; border-radius: 10px; background: #fff4e5; color: #6f4300; }
-      .status { min-height: 1.5em; color: #52617a; }
-      .status[data-state="error"] { color: #b42318; }
-      esp-web-install-button { display: block; margin-top: 14px; }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.7rem, 4.5vw, 2.2rem);
+        line-height: 1.15;
+      }
+
+      .lede {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .version {
+        min-height: 1.5em;
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+
+      .version code {
+        color: var(--text);
+        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+        overflow-wrap: anywhere;
+      }
+
+      #prerelease-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 16px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 0.95rem;
+        user-select: none;
+      }
+
+      #include-prerelease {
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      #connect-button {
+        min-width: 112px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+      }
+
+      #connect-button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      #connect-button:focus-visible,
+      #include-prerelease:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
       [hidden] { display: none !important; }
-      footer { margin-top: 28px; font-size: .9rem; color: #647089; }
-      @media (prefers-color-scheme: dark) {
-        :root { color: #eef3fb; background: #101521; }
-        main { background: #171e2d; border-color: #2c3850; box-shadow: none; }
-        .support, .status, footer { color: #b8c4d8; }
-        .migration { background: #3b2b13; color: #ffd694; }
-        .status[data-state="error"] { color: #ff9b8f; }
+
+      footer {
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.9rem;
       }
+
       @media (max-width: 520px) {
-        body { padding: 14px; }
-        main { padding: 26px 20px; border-radius: 16px; }
+        body { padding: 16px; }
+        main { padding: 24px 20px; }
+      }
+
+      .status {
+        min-height: 1.5em;
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+
+      .status[data-state="error"] {
+        color: var(--danger);
       }
     </style>
   </head>
   <body>
     <main>
       <h1>HTGDO-v2 HomeKit Installer</h1>
-      <p class="support">One universal firmware for Security+ 2.0, Security+ 1.0, and Dry Contact garage door openers.</p>
-      <p class="migration">Migrating from generic HomeKit-ratgdo32 firmware requires a new installation with <strong>Erase device</strong> selected.</p>
-      <p class="version">Version: <span id="firmware-version">Loading…</span></p>
+      <p class="lede">One universal firmware for Security+ 2.0 and Security+ 1.0 garage door openers.</p>
+      <p class="version">Version: <code id="firmware-version">Loading…</code></p>
       <label id="prerelease-option" hidden>
         <input id="include-prerelease" type="checkbox"> Include pre-release
       </label>
       <p id="installer-status" class="status" role="status">Loading release information…</p>
-      <esp-web-install-button id="install-button" hidden></esp-web-install-button>
+      <div class="actions">
+        <esp-web-install-button id="install-button" hidden>
+          <button id="connect-button" type="button" slot="activate">Connect</button>
+          <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+          <span slot="not-allowed">Open this installer over HTTPS.</span>
+        </esp-web-install-button>
+      </div>
       <footer>Requires Chrome or Edge on a desktop computer with a USB connection to the HTGDO-v2 board.</footer>
     </main>
     <script>
