@@ -105,7 +105,8 @@ class ProductContractTests(unittest.TestCase):
         self.assertIn('BUILD_ENVIRONMENT: htgdo_v2_esp32', workflow)
         self.assertIn("submodules: recursive", workflow)
         self.assertIn("--prerelease", workflow)
-        self.assertIn("--prerelease=false", workflow)
+        promote = workflow.split("\n  promote:\n", 1)[1].split("\n  pages:\n", 1)[0]
+        self.assertIn("--prerelease=false --latest", promote)
         self.assertIn("sync_pages", workflow)
         self.assertIn("needs: [preflight, create_prerelease, promote]", workflow)
         self.assertIn("needs.create_prerelease.result == 'success'", workflow)
